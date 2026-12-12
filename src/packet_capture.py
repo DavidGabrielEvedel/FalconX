@@ -1,14 +1,4 @@
-"""
-Live packet capture through TShark (streaming, no PCAP file needed).
 
-    python -m src.packet_capture            # list interfaces
-
-TShark runs as a child process emitting one tab-separated line per packet
-(-T fields -l). A reader thread parses lines into Packet objects and pushes them
-into a BOUNDED queue; if the analysis side cannot keep up, packets are dropped and
-counted instead of exhausting memory. A PCAP can be replayed through the same code
-path for debugging (blocking back-pressure instead of dropping).
-"""
 from __future__ import annotations
 
 import logging

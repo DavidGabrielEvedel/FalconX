@@ -1,9 +1,4 @@
-"""
-FalconX central configuration.
 
-Every tunable value lives here: paths, training options, capture settings,
-flow-window settings, detection thresholds and alert behaviour.
-"""
 from __future__ import annotations
 
 import logging

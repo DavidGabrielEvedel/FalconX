@@ -1,16 +1,4 @@
-"""
-CIC-IDS2017 preprocessing (MachineLearningCVE CSVs).
 
-    python -m src.preprocessing                     # all CSVs in dataset/raw
-    python -m src.preprocessing --max-rows 50000    # quick trial run
-
-Steps per file: load -> normalise column names -> numeric coercion -> remove
-inf/NaN/negative rows -> recompute derived features with the shared live formulas
--> remove duplicates -> map labels -> cap BENIGN rows.
-Then: concatenate -> global de-duplication (prevents identical rows landing in both
-train and test) -> class distribution report -> Parquet.
-Scaling is NOT done here; the scaler is fitted on training data only (train_models).
-"""
 from __future__ import annotations
 
 import argparse

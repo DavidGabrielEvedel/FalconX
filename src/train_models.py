@@ -1,23 +1,4 @@
-"""
-Train and evaluate the FalconX models.
 
-    python -m src.train_models                # full training on dataset/processed
-    python -m src.train_models --trees 60     # smaller / faster Random Forest
-
-Design (see README for the reasoning):
-  * Preprocessing pipeline (log1p + StandardScaler) is fitted ONLY on the
-    Isolation Forest training rows (Monday BENIGN, 70 %). Nothing else leaks into it.
-  * Isolation Forest: trained on BENIGN only. Evaluated on everything it has not
-    seen: held-out Monday benign, all other days' benign, and every attack.
-    Alert threshold = (1 - target FPR) quantile of held-out Monday benign scores.
-  * Random Forest: stratified 70/30 split after global de-duplication, class
-    imbalance handled with class_weight='balanced_subsample' + per-class cap on the
-    training rows (test rows are never capped). Reports per-class P/R/F1, macro-F1
-    and the confusion matrix.
-  * Generalisation check: a second, smaller RF is trained without selected attack
-    variants (default SSH-Patator, DoS slowloris) and asked about them.
-Everything is saved to models/ including metrics.json used by the dashboard.
-"""
 from __future__ import annotations
 
 import argparse

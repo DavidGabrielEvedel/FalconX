@@ -1,11 +1,4 @@
-"""
-Alert engine: correlation, de-duplication, severity and SQLite persistence.
 
-Alerts for the same source and the same category *group* inside ALERT_DEDUP_WINDOW
-are merged into one alert (event counter, union of detection methods, strongest
-evidence). Severity = strongest single-method level + 1 per additional independent
-method, capped at CRITICAL. A per-minute cap protects against alert storms.
-"""
 from __future__ import annotations
 
 import logging

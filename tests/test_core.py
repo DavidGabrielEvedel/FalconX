@@ -1,7 +1,4 @@
-"""Unit tests (stdlib unittest, no extra dependencies).
 
-    python -m unittest discover -s tests -t . -v
-"""
 import tempfile
 import unittest
 from pathlib import Path

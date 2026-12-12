@@ -1,20 +1,4 @@
-"""
-Bidirectional flow construction and flow-level feature extraction.
 
-Packet level  -> packet_parser.Packet
-Flow level    -> Flow (running statistics, no per-packet storage) -> FlowSnapshot
-
-A flow is identified by the bidirectional 5-tuple. The "forward" direction is the
-direction of the first packet (the initiator); if the first packet seen is a TCP
-SYN-ACK the capture started mid-handshake, so the sender is treated as responder.
-
-A FlowSnapshot is emitted ("eligible for detection") when
-  * the flow is completed: idle timeout, active timeout, FIN from both sides or RST
-    (after a short grace period), TCP port reuse, or forced out by the memory bound; or
-  * periodically while a long flow is still active and has new packets.
-Snapshots of ongoing flows are PARTIAL windows: the models were trained on completed
-flows, so partial-window scores are less reliable (see README, limitations).
-"""
 from __future__ import annotations
 
 import math

@@ -1,20 +1,7 @@
-"""
-FalconX engine: wires capture -> processing -> detection -> alerts and exposes a
-thread-safe SharedState that the dashboard (or the CLI) reads.
 
-    capture thread     TShark lines -> Packet -> bounded packet queue
-    processing thread  packet stats, flow builder, rule engine, expiry sweeps
-                       -> bounded flow queue of FlowSnapshots ("eligible windows")
-    detection thread   batches of snapshots -> Isolation Forest + Random Forest
-                       -> alert candidates -> AlertEngine (SQLite)
-
-Headless usage (no dashboard):
-    python -m src.engine --list-interfaces
-    python -m src.engine --interface 1 --duration 120
-    python -m src.engine --pcap sample.pcap          # offline debugging only
-"""
 from __future__ import annotations
-
+import csv
+import os
 import argparse
 import logging
 import queue
@@ -25,6 +12,7 @@ from collections import Counter, deque
 from pathlib import Path
 
 import numpy as np
+from numpy.linalg import det
 
 import config
 from src.alert_engine import AlertEngine, format_banner
@@ -369,7 +357,44 @@ class FalconXEngine:
         except queue.Full:
             with self.state.lock:
                 self.state.flow_queue_dropped += 1
+    def _record_baseline_candidate(self, det):
+        if os.getenv("FALCONX_RECORD_BASELINE") != "1":
+            return
 
+        from src.feature_engineering import FEATURE_COLUMNS
+
+        features = np.asarray(det.snap.features, dtype=float).ravel()
+
+        if len(features) != len(FEATURE_COLUMNS) or not np.isfinite(features).all():
+            return
+
+        path = Path("logs/network_baseline.csv")
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+        fields = [
+            "timestamp", "rf_label", "rf_confidence",
+            "if_score", "if_anomaly", "packet_count",
+            "is_final", *FEATURE_COLUMNS
+        ]
+
+        new_file = not path.exists()
+
+        with path.open("a", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+
+            if new_file:
+                writer.writeheader()
+
+            writer.writerow({
+                "timestamp": time.time(),
+                "rf_label": det.rf_label,
+                "rf_confidence": det.rf_conf,
+                "if_score": det.anomaly_score,
+                "if_anomaly": det.is_anomaly,
+                "packet_count": det.snap.pkt_count,
+                "is_final": det.snap.is_final,
+                **dict(zip(FEATURE_COLUMNS, features.tolist()))
+            })
     # ------------------------------------------------------------------ detection thread
     def _detection_loop(self) -> None:
         last_flush = time.time()
@@ -385,6 +410,7 @@ class FalconXEngine:
                 try:
                     dets = self.detector.evaluate_flows(items)
                     for d in dets:
+                        self._record_baseline_candidate(d)
                         cand = self.detector.flow_candidate(d)
                         self.state.record_detection(d, (time.time() - d.snap.emitted_at) * 1000, cand is not None)
                         if cand is not None:

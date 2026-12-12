@@ -1,10 +1,4 @@
-"""
-FalconX SOC dashboard.   Run from the project root:   streamlit run dashboard/app.py
 
-The engine (capture / processing / detection threads) lives in a cached resource, so it
-keeps running across Streamlit reruns. Every number shown is read from the engine's
-thread-safe SharedState or the SQLite alert store; nothing is simulated.
-"""
 from __future__ import annotations
 
 import json

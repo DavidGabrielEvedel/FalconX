@@ -1,9 +1,4 @@
-"""
-Packet-level parsing of TShark's tab-separated field output.
 
-This module deals with INDIVIDUAL PACKETS only. Flow-level aggregation lives in
-flow_builder.py and the ML models never see raw packets.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass

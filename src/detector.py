@@ -1,15 +1,4 @@
-"""
-Detection engine: three complementary layers.
 
-  Layer 1  RuleEngine   behavioural rules over a sliding window (source level):
-                        port scan, abnormal SYN activity, excessive connection attempts,
-                        high connection frequency towards one target, traffic bursts.
-  Layer 2  Isolation Forest   unsupervised anomaly score per flow window.
-  Layer 3  Random Forest      known-category classification per flow window.
-
-An anomaly is NOT treated as proof of an attack. Alert severity grows with the number
-of independent layers that agree (see Detector.flow_candidate / alert_engine).
-"""
 from __future__ import annotations
 
 import logging

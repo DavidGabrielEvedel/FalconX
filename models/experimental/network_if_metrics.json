@@ -1,0 +1,9 @@
+{
+    "training_samples": 239,
+    "validation_samples": 103,
+    "threshold": 0.60027602486235,
+    "validation_anomalies": 2,
+    "validation_false_positive_rate": 0.019417475728155338,
+    "production_if_threshold": 0.6244633047234809,
+    "production_if_99th_percentile": 0.6244633047234809
+}

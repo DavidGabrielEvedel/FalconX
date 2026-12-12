@@ -1,19 +1,4 @@
-"""
-Single source of truth for the FalconX feature schema.
 
-Both the offline training pipeline (CIC-IDS2017 CSVs) and the live flow builder
-use FEATURE_COLUMNS, so the models can never silently receive a different
-feature set at inference time.
-
-Only features the live flow builder can compute faithfully from TShark output
-are used. CIC-IDS2017 columns that depend on CICFlowMeter internals (bulk rates,
-active/idle times, initial window bytes, header lengths, ...) are deliberately
-excluded, and so is Destination Port, which is a dataset artefact: the 2017
-testbed attacked a handful of fixed ports and the model would memorise them.
-
-Units follow CICFlowMeter: durations / inter-arrival times in microseconds,
-lengths are TCP/UDP payload bytes, standard deviations are sample (n-1).
-"""
 from __future__ import annotations
 
 import numpy as np
